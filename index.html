@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>Breakthrough TBM simulator</title>
 <meta name="description" content="A browser game where you operate a tunnel boring machine for one twelve-hour shift. Pick one of eight ground conditions and one of seven machines, then balance thrust, cutterhead speed, face pressure and steering while building rings to reach the shaft. Drawn as a live geological cross-section above a grey operator's desk with gauges and levers. Also known as a TBM simulator, tunnelling game or tunnel digger sim.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,6 +48,7 @@ kbd { font: 700 12px/1 var(--ui); display: inline-block; min-width: 19px; paddin
 h1 { font-size: clamp(58px, min(10.2vw, 16vh), 148px); letter-spacing: -.005em; line-height: .78; text-transform: uppercase; display: flex; align-items: center; padding-top: .06em; }
 h1 canvas { width: .72em; height: .72em; margin: 0 .035em 0 .045em; }
 .tag { color: var(--ink-2); line-height: 1.25; }
+.plain.small { padding: 5px 12px; font-size: 15px; white-space: nowrap; }
 .pick { grid-column: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 h2 { font-size: 25px; font-weight: 800; }
 #goals { color: var(--ink-2); font-size: 15px; }
@@ -166,6 +168,18 @@ h2 { font-size: 25px; font-weight: 800; }
 #choice .key { min-height: 46px; padding: 6px 10px; }
 #pauseSheet { width: min(420px, calc(100% - 24px)); display: grid; gap: 14px; }
 
+/* feedback */
+#feedback { position: fixed; z-index: 8; width: min(660px, calc(100% - 24px)); max-height: calc(100% - 24px); display: grid; gap: 11px; box-shadow: 0 0 0 100vmax rgba(27, 37, 41, .46); }
+#feedback h2 { font-size: clamp(30px, 5vh, 44px); font-weight: 900; }
+#feedback .q { display: grid; gap: 4px; font-weight: 700; } #feedback .q small { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+#feedback textarea, #feedback .q input { font: 500 16px/1.35 var(--ui); color: var(--ink); background: #fff; width: 100%; border: 1.5px solid var(--ink); border-radius: 5px; padding: 8px 10px; resize: vertical; }
+#feedback ::placeholder { color: #66747a; opacity: 1; }
+.kinds { display: grid; grid-template-columns: repeat(4, 1fr); border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; padding: 0; min-width: 0; }
+.kinds label { text-align: center; font-weight: 700; line-height: 1.15; padding: 8px 6px; cursor: pointer; display: grid; place-items: center; } .kinds label + label { border-left: 1.5px solid var(--ink); }
+.kinds input { position: absolute; opacity: 0; } .kinds label:has(:checked) { background: var(--ink); color: var(--sheet); } .kinds label:has(:focus-visible) { outline: 3px solid var(--survey); outline-offset: -3px; }
+a.big { text-decoration: none; display: inline-block; } a.big[aria-disabled="true"] { background: #7c888a; }
+#fbNote { font-size: 15px; color: var(--ink-2); } #fbNote.wrong { color: var(--bad); font-weight: 700; }
+
 /* shift report */
 #report { position: fixed; width: min(980px, calc(100% - 24px)); max-height: calc(100% - 24px); z-index: 5; display: grid; gap: 14px; box-shadow: 0 0 0 100vmax rgba(27, 37, 41, .46); }
 .rep { display: grid; grid-template-columns: 1.05fr 1fr; gap: 14px 32px; }
@@ -188,8 +202,8 @@ h2 { font-size: 25px; font-weight: 800; }
 @media (max-width: 720px) {
   .rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -16px; padding: 10px 16px; scrollbar-width: none; }
   .core { flex: 0 0 82px; scroll-snap-align: center; } .head { flex: 0 0 118px; scroll-snap-align: center; } .station { margin-inline: -7px; }
-  .block { border-left: 0; border-right: 0; margin: 0 -16px; } .pick .row { flex-wrap: wrap; gap: 2px 12px; }
-  .hud { gap: 8px; padding: 5px 8px; } .who, #sound2 { display: none; } .num b { font-size: 22px; }
+  .block { border-left: 0; border-right: 0; margin: 0 -16px; } .pick .row { flex-wrap: wrap; gap: 2px 12px; } .top .row { flex-wrap: wrap; }
+  .hud { gap: 8px; padding: 5px 8px; } .who, #sound2, #bFeedback { display: none; } .kinds { grid-template-columns: 1fr 1fr; } .kinds label:nth-child(3) { border-left: 0; } .kinds label:nth-child(n + 3) { border-top: 1.5px solid var(--ink); } .num b { font-size: 22px; }
   .desk { --cell: min(31.6vw - 8px, 21vh); padding: 8px; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; }
   #dial, #port { width: var(--cell); height: var(--cell); } #guide { width: calc(var(--cell) - 4px); height: calc(var(--cell) - 4px); } #roll { height: 18px; }
   .dial { order: 1; } .port { order: 2; z-index: 2; } .guide { order: 3; }
@@ -220,7 +234,7 @@ h2 { font-size: 25px; font-weight: 800; }
 <main id="menu">
   <header class="top">
     <h1 aria-label="Breakthrough"><span aria-hidden="true">Breakthr</span><canvas id="bigO" aria-hidden="true"></canvas><span aria-hidden="true">ugh</span></h1>
-    <p class="tag">Tunnel boring machine operator simulator. One shift, one last stretch of ground, one shaft to hit.</p>
+    <div class="row"><p class="tag">Tunnel boring machine operator simulator. One shift, one last stretch of ground, one shaft to hit.</p><button id="fbMenu" class="plain small">Send feedback</button></div>
   </header>
   <section class="pick">
     <div class="row"><h2 id="lg">Pick your ground</h2><p id="goals"></p></div>
@@ -263,13 +277,14 @@ h2 { font-size: 25px; font-weight: 800; }
     <div class="num"><b id="hClock">07:00</b><span id="hRing"></span></div>
     <div class="num"><b id="hScore">0</b><span id="hMult"></span></div>
     <button id="sound2" class="hbtn" aria-pressed="true">Sound on</button>
+    <button id="bFeedback" class="hbtn">Feedback</button>
   </div>
   <div class="stage" id="stage">
     <canvas id="scene" role="img" aria-label="Live section through the ground and the machine"></canvas>
     <p id="radio" class="radio off" role="status"></p>
     <div id="choice" hidden></div>
     <div id="brief" class="sheet" hidden></div>
-    <div id="pauseSheet" class="sheet" hidden><h2>Paused</h2><p id="pauseText"></p><div class="acts"><button id="pGo" class="big">Carry on</button><button id="pAgain" class="plain">Restart the shift</button><button id="pQuit" class="plain">Back to the contracts</button></div></div>
+    <div id="pauseSheet" class="sheet" hidden><h2>Paused</h2><p id="pauseText"></p><div class="acts"><button id="pGo" class="big">Carry on</button><button id="pAgain" class="plain">Restart the shift</button><button id="pQuit" class="plain">Back to the contracts</button><button id="pFeedback" class="plain">Send feedback</button></div></div>
     <div id="report" class="sheet" tabindex="-1" hidden></div>
   </div>
   <div class="desk">
@@ -286,6 +301,19 @@ h2 { font-size: 25px; font-weight: 800; }
       <button id="kProbe" class="key" aria-pressed="false"><span>Probe ahead<small>60 min</small></span><kbd>P</kbd></button>
     </div>
   </div>
+</div>
+
+<div id="feedback" class="sheet" role="dialog" aria-modal="true" aria-labelledby="fbTitle" hidden>
+  <h2 id="fbTitle">What did we get wrong?</h2>
+  <p>Tell us how it really works, especially if you run these machines for a living. An agent drafts a fix from your note, and a person checks it before the game changes.</p>
+  <fieldset class="kinds" aria-label="Kind of feedback">
+    <label><input type="radio" name="fbKind" value="realism" checked>Not how it works</label><label><input type="radio" name="fbKind" value="bug">Something broke</label><label><input type="radio" name="fbKind" value="balance">Too hard or too easy</label><label><input type="radio" name="fbKind" value="idea">An idea</label>
+  </fieldset>
+  <label class="q">What is wrong?<textarea id="fbWhat" rows="4" maxlength="2000" placeholder="You would never run the screw that fast while the head is stopped."></textarea></label>
+  <label class="q">What should happen instead?<textarea id="fbFix" rows="3" maxlength="1500"></textarea></label>
+  <label class="q">How do you know? <small>Your job, a project, a manual. Leave it out if you like.</small><input id="fbWho" maxlength="200" autocomplete="off"></label>
+  <p id="fbNote" role="status"></p>
+  <div class="acts"><a id="fbSend" class="big" target="_blank" rel="noopener noreferrer">Open the ticket on GitHub</a><button id="fbClose" class="plain">Cancel</button></div>
 </div>
 <script>
 'use strict';
@@ -2869,14 +2897,65 @@ function report(d) {
     <p class="tot" style="margin-top:14px"><b>${r.score.toLocaleString('en')}</b><span>points${ui.record ? ', your best here' : ui.best[d.L.id].score ? `, best ${ui.best[d.L.id].score.toLocaleString('en')}` : ''}</span></p></div>
     <div><table class="stats">${rows.map(q => `<tr class="${q[2] ? 'miss' : ''}"><td>${q[0]}</td><td>${q[1]}</td></tr>`).join('')}</table></div></div>
     <div class="chart"><p>${b.label} along the drive, ${b.unit}${b.active ? ', with the safe window in green' : ''}</p><canvas id="logc" role="img" aria-label="${b.label} along the drive"></canvas></div>
-    <div class="acts">${next ? `<button id="rNext" class="big">Next: ${LEVELS.indexOf(next) + 1}. ${next.name}</button>` : ''}<button id="rAgain" class="${next ? 'plain' : 'big'}">Drive it again</button><button id="rMenu" class="plain">All contracts</button></div><p class="fnote">${d.L.note}</p>`;
+    <div class="acts">${next ? `<button id="rNext" class="big">Next: ${LEVELS.indexOf(next) + 1}. ${next.name}</button>` : ''}<button id="rAgain" class="${next ? 'plain' : 'big'}">Drive it again</button><button id="rMenu" class="plain">All contracts</button><button id="rFeedback" class="plain">Send feedback</button></div><p class="fnote">${d.L.note}</p>`;
   $('report').hidden = false; $('report').scrollTop = 0; const cv = $('logc'), w = cv.clientWidth, h = cv.clientHeight; if (!Panel.logChart(fitCanvas(cv, w, h), w, h, d)) cv.parentElement.hidden = true;
-  $('rAgain').onclick = () => startShift(d.L.id, d.M.id); $('rMenu').onclick = toMenu; if ($('rNext')) $('rNext').onclick = () => { toMenu(); pickLevel(next.id); }; $('report').focus({ preventScroll: true });
+  $('rAgain').onclick = () => startShift(d.L.id, d.M.id); $('rMenu').onclick = toMenu; $('rFeedback').onclick = openFeedback; if ($('rNext')) $('rNext').onclick = () => { toMenu(); pickLevel(next.id); }; $('report').focus({ preventScroll: true });
+}
+
+/* ================= feedback ================= */
+
+/* The page has no server, so it writes the ticket and GitHub's own form sends it. */
+const REPO = 'https://github.com/boringethan/breakthrough-tbm';
+const KINDS = { realism: 'Not how it works', bug: 'Something broke', balance: 'Too hard or too easy', idea: 'An idea' };
+const TICKET_MAX = 7000;      // characters of link; GitHub refuses much longer ones
+
+/** What was on the desk when they stopped to write. */
+function ticketFacts() {
+  const d = ui.d, L = d ? d.L : levelOf(ui.level), M = d ? d.M : tbmOf(ui.tbm), out = [['Ground', L.name], ['Machine', `${M.name}, ${M.type}`]];
+  if (d) {
+    const b = balanceGauge(d), at = v => v.toFixed(b.dp), g = groundAt(d, d.x), share = Object.entries(g.share).sort((p, q) => q[1] - p[1]).slice(0, 3);
+    const lever = ([l]) => { const s = leverSpec(d, l), lo = s.min || 0; return `${s.label.toLowerCase()} ${(lo + d.lever[l] * (s.max - lo)).toFixed(s.dp || 0)} ${s.unit}`; };
+    const meter = id => { const q = METERS[id], deep = id === 'loss' && L.deep; return `${(q.label || (deep ? 'Overbreak' : 'Settlement')).toLowerCase()} ${Math.round(q.n(d))} ${deep ? 'm³' : q.u}`; };
+    if (M.modes.length > 1) out.push(['Mode', modeOf(d).name]);
+    out.push(['Playing as', d.opt.trainee ? 'Trainee' : 'Lead operator']);
+    out.push(['Moment', d.result ? `After the shift: ${ending(d)[0].toLowerCase()}` : d.phase === 'ready' ? 'Before the start' : `Ring ${Math.min(d.ring + 1, L.rings)} of ${L.rings}, ${clockText(d.min)}`]);
+    out.push(['At the face', [...share.map(([key, w]) => `${LITH[key].name.toLowerCase()} ${Math.round(w * 100)}%`), ...(g.bl > .1 ? ['a boulder'] : [])].join(', ')], ['Levers', LEVERS.map(lever).join(', ')]);
+    out.push(['Gauges', [`${b.label.toLowerCase()} ${at(b.value)} ${b.unit}${b.active ? ` (safe ${at(b.lo)} to ${at(b.hi)})` : ''}`, ...['tq', 'v', 'vib', 'wear', 'clog', 'loss'].map(meter)].join(', ')]);
+    if (d.incidents.length) out.push(['Incidents', [...new Set(d.incidents.map(q => q.text))].join(', ')]);
+  }
+  out.push(['Game', `updated ${new Date(document.lastModified).toISOString().slice(0, 16).replace('T', ' ')} UTC, window ${innerWidth} by ${innerHeight}`]);
+  return out;
+}
+
+function ticketLink() {
+  const text = id => $(id).value.trim(), what = text('fbWhat'), kind = KINDS[document.querySelector('[name="fbKind"]:checked').value];
+  let head = what.replace(/\s+/g, ' '); if (head.length > 78) head = head.slice(0, 78).replace(/\s\S*$/, '') + '…';
+  const part = (h, t) => t ? `### ${h}\n\n${t}\n\n` : '';
+  const body = `<!-- breakthrough-feedback -->\n${part('What is wrong', what)}${part('What should happen instead', text('fbFix'))}${part('How they know', text('fbWho'))}### Where it happened\n\n${ticketFacts().map(([h, v]) => `- **${h}:** ${v}`).join('\n')}\n`;
+  return `${REPO}/issues/new?${new URLSearchParams({ title: `${kind}: ${head}`, body })}`;
+}
+
+function fbNote(text, wrong) { $('fbNote').textContent = text; $('fbNote').classList.toggle('wrong', !!wrong); }
+/** Keep the link current, so the button is always an ordinary link. */
+function fbUpdate() {
+  const a = $('fbSend'), link = ticketLink(), over = link.length - TICKET_MAX, ready = $('fbWhat').value.trim() && over <= 0, typed = ['fbWhat', 'fbFix', 'fbWho'].map(id => $(id).value).join(''), per = encodeURIComponent(typed).length / typed.length;
+  if (ready) a.href = link; else a.removeAttribute('href'); a.setAttribute('aria-disabled', !ready); a.tabIndex = 0; a.setAttribute('role', 'link'); $('fbClose').textContent = 'Cancel';
+  fbNote(over > 0 ? `That is too long for one ticket. Cut about ${Math.ceil(over / per / 10) * 10} characters.` : 'GitHub opens in a new tab with all of this filled in, plus your machine, lever settings and gauge readings. Press Create there to send it. Tickets are public, and you need a free GitHub account.', over > 0);
+}
+function openFeedback() { if (ui.d) pause(true); $('feedback').hidden = false; $('menu').inert = $('drive').inert = true; fbUpdate(); $('fbWhat').focus({ preventScroll: true }); }
+function closeFeedback() { $('feedback').hidden = true; $('menu').inert = $('drive').inert = false; const back = !$('pauseSheet').hidden ? 'pGo' : !$('report').hidden ? 'report' : ui.d ? 'bGo' : 'fbMenu'; if ($(back)) $(back).focus({ preventScroll: true }); }
+function wireFeedback() {
+  for (const id of ['fbMenu', 'bFeedback', 'pFeedback']) $(id).onclick = openFeedback; $('fbClose').onclick = closeFeedback; $('feedback').addEventListener('input', fbUpdate);
+  $('fbSend').addEventListener('click', e => {
+    if ($('fbSend').getAttribute('aria-disabled') === 'true') { e.preventDefault(); if (!$('fbWhat').value.trim()) { fbNote('Say what is wrong first.', true); $('fbWhat').focus(); } return; }
+    fbNote('GitHub is open in a new tab. Press Create there and your ticket is in.'); $('fbClose').textContent = 'Back to the game';
+  });
 }
 
 /* ================= input ================= */
 
 addEventListener('keydown', e => {
+  if (!$('feedback').hidden) { if (e.code === 'Escape') { e.preventDefault(); closeFeedback(); } return; }
   const d = ui.d; if (!d || e.metaKey || e.ctrlKey || e.altKey) return; const c = e.code;
   if (!$('report').hidden) return;
   if (c === 'Escape') { e.preventDefault(); if (d.phase === 'ready') toMenu(); else pause(!ui.paused); return; }
@@ -2905,6 +2984,7 @@ function wire() {
   const snd = on => { ui.sound = on; save(); Sound.start(); Sound.mute(!on); $('oSound').checked = on; $('sound2').textContent = on ? 'Sound on' : 'Sound off'; $('sound2').setAttribute('aria-pressed', on); };
   $('oSound').onchange = e => snd(e.target.checked); press('sound2', () => snd(!ui.sound)); $('sound2').textContent = ui.sound ? 'Sound on' : 'Sound off';
   $('oAuto').onchange = e => { ui.auto = e.target.checked; save(); };
+  wireFeedback();
   let rz = 0; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (ui.d) { measure(); Scene.resize(); } else paintMenu(); }); }).observe(document.body);
   new ResizeObserver(() => { if (ui.d) { measure(); Scene.resize(); } }).observe($('stage'));
 }
