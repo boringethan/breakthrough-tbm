@@ -7,28 +7,23 @@
 name: Feedback
 
 on:
-  issues:
-    types: [opened, labeled]
+  push:
+    branches: [try/pipeline]
 
 permissions: {}
 
 # A second request for the same ticket replaces the first. Other labels must not
 # cancel a run, so those events get a group of their own.
 concurrency:
-  group: feedback-${{ github.event.issue.number }}-${{ (github.event.action == 'opened' || github.event.label.name == 'agent') && 'agent' || github.run_id }}
+  group: try
   cancel-in-progress: true
 
 env:
-  ISSUE: ${{ github.event.issue.number }}
+  ISSUE: '3'
 
 jobs:
   sort:
     name: Sort the ticket
-    # New tickets from the game, or any ticket the owner labels "agent".
-    if: >-
-      github.event.issue.user.type != 'Bot' && (
-        (github.event.action == 'opened' && contains(github.event.issue.body, '<!-- breakthrough-feedback -->')) ||
-        (github.event.action == 'labeled' && github.event.label.name == 'agent'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -44,8 +39,8 @@ jobs:
         id: limit
         env:
           GH_TOKEN: ${{ github.token }}
-          ASKED: ${{ github.event.action == 'labeled' }}
-          WHO: ${{ github.event.issue.user.login }}
+          ASKED: false
+          WHO: boringethan
           A_DAY: 10
           EACH: 3
         run: |
@@ -78,7 +73,7 @@ jobs:
       - name: Is there a Claude credential?
         id: key
         env:
-          HAVE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+          HAVE: true
         run: |
           echo "have=$HAVE" >> "$GITHUB_OUTPUT"
           [ "$HAVE" = true ] || echo '::warning::No Claude credential is set, so nothing was drafted. See .github/feedback/README.md'
@@ -107,8 +102,12 @@ jobs:
         if: steps.key.outputs.have == 'true'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: trial-key-0123456789-abcdefghij-not-real
+          TRIAL_KEY: trial-key-0123456789-abcdefghij-not-real
+          ANTHROPIC_BASE_URL: http://127.0.0.1:8791
         run: |
+          cp .try/standin.mjs "$RUNNER_TEMP/"; node "$RUNNER_TEMP/standin.mjs" 8791 "$RUNNER_TEMP/standin.log" & sleep 2
+          trap 'echo "=== what the stand-in saw"; cut -c1-210 "$RUNNER_TEMP/standin.log"' EXIT
           node .github/feedback/draft.mjs "$RUNNER_TEMP/issue.json" "$RUNNER_TEMP/comments.json" "$RUNNER_TEMP/draft"
           echo "outcome=$(jq -r .outcome "$RUNNER_TEMP/draft/report.json")" >> "$GITHUB_OUTPUT"
           echo "seal=$(cat "$RUNNER_TEMP/draft/change.patch" "$RUNNER_TEMP/draft/report.json" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -154,3 +153,15 @@ jobs:
           CHECKS: ${{ needs.check.result }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node .github/feedback/hand-over.mjs "$RUNNER_TEMP/draft"
+
+  endings:
+    name: Every ending, with a fake GitHub
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cp .try/endings.sh "$RUNNER_TEMP/" && bash "$RUNNER_TEMP/endings.sh"
