@@ -39,9 +39,15 @@ The contracts run from 1 to 8, each adding a new problem, and all of them are op
 
 Mouse and touch work too: drag the levers, and press the guidance target to steer.
 
+## Found something wrong?
+
+If you run these machines and something is off, press **Send feedback** in the game. Your note becomes a ticket here, an agent drafts a fix, and a person reviews it before the game changes. [How that works](.github/feedback/README.md).
+
 ## Running it locally
 
 Open `index.html` in a browser. There is nothing to install or build.
+
+To check a change, run `node tests/drive.mjs` (simulated operators play every contract) and `node tests/page.mjs` (the real page in Chrome). Both need Node 22 or later and nothing else.
 
 ## How real is it?
 

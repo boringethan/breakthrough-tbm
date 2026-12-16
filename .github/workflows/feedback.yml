@@ -1,0 +1,153 @@
+# From a ticket sent inside the game to a pull request for the owner.
+# How it works and how to switch it off: .github/feedback/README.md
+#
+# The jobs are separate so that no single one can do harm. The agent reads a
+# stranger's text but cannot publish. The job that publishes never runs the
+# agent or anything it wrote.
+name: Feedback
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions: {}
+
+# A second request for the same ticket replaces the first. Other labels must not
+# cancel a run, so those events get a group of their own.
+concurrency:
+  group: feedback-${{ github.event.issue.number }}-${{ (github.event.action == 'opened' || github.event.label.name == 'agent') && 'agent' || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  ISSUE: ${{ github.event.issue.number }}
+
+jobs:
+  sort:
+    name: Sort the ticket
+    # New tickets from the game, or any ticket the owner labels "agent".
+    if: >-
+      github.event.issue.user.type != 'Bot' && (
+        (github.event.action == 'opened' && contains(github.event.issue.body, '<!-- breakthrough-feedback -->')) ||
+        (github.event.action == 'labeled' && github.event.label.name == 'agent'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    outputs:
+      go: ${{ steps.limit.outputs.go }}
+    steps:
+      - name: Label it, which puts it on the board
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels" -f 'labels[]=feedback' --silent
+      - name: Keep to the daily limit
+        id: limit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASKED: ${{ github.event.action == 'labeled' }}
+          WHO: ${{ github.event.issue.user.login }}
+          A_DAY: 10
+          EACH: 3
+        run: |
+          if [ "$ASKED" = true ]; then echo 'go=true' >> "$GITHUB_OUTPUT"; exit 0; fi
+          since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?labels=feedback&state=all&since=$since&per_page=100" --jq ".[] | select(.pull_request | not) | select(.created_at >= \"$since\") | .user.login" > "$RUNNER_TEMP/today"
+          if [ "$(wc -l < "$RUNNER_TEMP/today")" -le "$A_DAY" ] && [ "$(grep -cxF "$WHO" "$RUNNER_TEMP/today")" -le "$EACH" ]; then
+            echo 'go=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'go=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Over the daily limit, so this ticket waits for the owner.'
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels" -f 'labels[]=needs-owner' --silent
+          fi
+
+  draft:
+    name: Draft a change
+    needs: sort
+    if: needs.sort.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      outcome: ${{ steps.agent.outputs.outcome }}
+      seal: ${{ steps.agent.outputs.seal }}
+    steps:
+      - name: Is there a Claude credential?
+        id: key
+        env:
+          HAVE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          echo "have=$HAVE" >> "$GITHUB_OUTPUT"
+          [ "$HAVE" = true ] || echo '::warning::No Claude credential is set, so nothing was drafted. See .github/feedback/README.md'
+      - if: steps.key.outputs.have == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.key.outputs.have == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Read the ticket
+        if: steps.key.outputs.have == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > "$RUNNER_TEMP/issue.json"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments?per_page=100" > "$RUNNER_TEMP/comments.json"
+      - name: Get the tools
+        if: steps.key.outputs.have == 'true'
+        run: |
+          npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.346
+          docker pull --quiet node:24-alpine
+      - name: Ask the agent
+        id: agent
+        if: steps.key.outputs.have == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          node .github/feedback/draft.mjs "$RUNNER_TEMP/issue.json" "$RUNNER_TEMP/comments.json" "$RUNNER_TEMP/draft"
+          echo "outcome=$(jq -r .outcome "$RUNNER_TEMP/draft/report.json")" >> "$GITHUB_OUTPUT"
+          echo "seal=$(cat "$RUNNER_TEMP/draft/change.patch" "$RUNNER_TEMP/draft/report.json" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - if: steps.agent.outputs.outcome
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: draft
+          path: ${{ runner.temp }}/draft
+          retention-days: 30
+
+  check:
+    name: Check the change
+    needs: draft
+    if: needs.draft.outputs.outcome == 'changed'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/checks.yml
+    with:
+      draft: draft
+
+  hand-over:
+    name: Hand it to the owner
+    needs: [sort, draft, check]
+    if: ${{ !cancelled() && needs.sort.outputs.go == 'true' && (needs.draft.outputs.outcome || needs.draft.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: needs.draft.outputs.outcome
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: draft
+          path: ${{ runner.temp }}/draft
+      - name: Open the pull request, or explain why there is none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEAL: ${{ needs.draft.outputs.seal }}
+          CHECKS: ${{ needs.check.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node .github/feedback/hand-over.mjs "$RUNNER_TEMP/draft"
