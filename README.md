@@ -41,7 +41,7 @@ Mouse and touch work too: drag the levers, and press the guidance target to stee
 
 ## Found something wrong?
 
-If you run these machines and something is off, press **Send feedback** in the game. Your note becomes a ticket here, an agent drafts a fix, and a person reviews it before the game changes. [How that works](.github/feedback/README.md).
+If you run these machines and something is off, press **Send feedback** in the game. You need a free GitHub account. Your note becomes a ticket here, an agent drafts a fix, and a person reviews it before the game changes. [How that works](.github/feedback/README.md).
 
 ## Running it locally
 

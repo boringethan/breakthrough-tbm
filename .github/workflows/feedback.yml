@@ -154,14 +154,20 @@ jobs:
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node .github/feedback/hand-over.mjs "$RUNNER_TEMP/draft"
 
-  endings:
-    name: Every ending, with a fake GitHub
+
+  again:
+    name: Page test, again and again
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: cp .try/endings.sh "$RUNNER_TEMP/" && bash "$RUNNER_TEMP/endings.sh"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: for i in 1 2 3; do date +%T; node tests/page.mjs; done; date +%T
