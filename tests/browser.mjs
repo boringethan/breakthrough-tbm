@@ -23,9 +23,14 @@ export function serve(dir) {
 export async function openBrowser() {
   const exe = PLACES.find(p => p && fs.existsSync(p)); if (!exe) throw new Error('Chrome not found. Set CHROME_PATH.');
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'tbm-'));
-  const child = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${home}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
-  const note = path.join(home, 'DevToolsActivePort'); for (let i = 0; i < 100 && !fs.existsSync(note); i++) await wait(100);
-  const port = fs.readFileSync(note, 'utf8').split('\n')[0];
+  const child = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${home}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let said = ''; child.stderr.on('data', d => { said = (said + d).slice(-2000); });
+  // A cold start on a busy machine can take a good part of a minute.
+  const note = path.join(home, 'DevToolsActivePort'); let port = '';
+  for (const end = Date.now() + 90e3; !port; await wait(100)) {
+    if (child.exitCode !== null || Date.now() > end) { child.kill(); throw new Error(`Chrome did not start (${child.exitCode === null ? 'gave up waiting' : `exit ${child.exitCode}`}).\n${said}`); }
+    try { port = fs.readFileSync(note, 'utf8').match(/^\d+(?=\n)/)?.[0] || ''; } catch { /* not written yet */ }
+  }
   return {
     /** A page with its errors, warnings and network hosts recorded. */
     async page(width = 1280, height = 800, scale = 1) {

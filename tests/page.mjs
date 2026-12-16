@@ -10,18 +10,20 @@ import { loadGame } from './game.mjs';
 const { LEVELS, TBMS } = loadGame(), out = process.argv[2], wrong = [], expect = (ok, text) => { if (!ok) wrong.push(text); };
 if (out) fs.mkdirSync(out, { recursive: true });
 const site = await serve('.'), chrome = await openBrowser(), p = await chrome.page(1280, 800);
+/* Ask until it is true, so a slow machine is not mistaken for a broken game. */
+const soon = async (look, text) => { for (const end = Date.now() + 10e3; !await look(); await wait(50)) if (Date.now() > end) return void wrong.push(text); };
 const read = js => p.run(js), shown = id => read(`!document.getElementById('${id}').hidden`), text = id => read(`document.getElementById('${id}').textContent`);
 
 async function play(level, tbm, secs) {
   const name = `${level} with ${tbm}`;
-  await p.click(`.core[data-id="${level}"]`); await p.click(`.head[data-id="${tbm}"]`); await p.click('#go'); await wait(120);
-  expect(await shown('brief'), `${name}: the briefing did not open`);
+  await p.click(`.core[data-id="${level}"]`); await p.click(`.head[data-id="${tbm}"]`); await p.click('#go');
+  await soon(() => shown('brief'), `${name}: the briefing did not open`);
   await p.press('Space'); await p.down('KeyQ'); await p.down('ArrowUp'); await wait(secs * 1000); await p.up('KeyQ'); await p.up('ArrowUp'); await p.press('KeyX');
-  expect(await text('hClock') !== '07:00', `${name}: the shift clock did not move`);
+  await soon(async () => await text('hClock') !== '07:00', `${name}: the shift clock did not move`);
   expect((await read(`document.querySelectorAll('.lever .read')[0].textContent`)).length > 1, `${name}: the levers show no reading`);
   if (out && secs > 1) await p.shot(path.join(out, `${level}.png`));
-  await p.press('Escape'); await wait(60); expect(await shown('pauseSheet'), `${name}: Escape did not pause`);
-  await p.click('#pQuit'); await wait(60); expect(await shown('menu'), `${name}: could not get back to the contracts`);
+  await p.press('Escape'); await soon(() => shown('pauseSheet'), `${name}: Escape did not pause`);
+  await p.click('#pQuit'); await soon(() => shown('menu'), `${name}: could not get back to the contracts`);
 }
 
 try {
