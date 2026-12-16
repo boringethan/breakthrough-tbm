@@ -30,11 +30,14 @@ function brief() {
 /** Only what the program needs, so nothing else in this job can leak into the run. */
 const KEEP = ['PATH', 'HOME', 'USER', 'LANG', 'TMPDIR', 'ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN', 'Path', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'SystemRoot', 'TEMP', 'TMP', 'COMSPEC'];
 const env = Object.fromEntries(KEEP.filter(k => process.env[k]).map(k => [k, process.env[k]]));
-Object.assign(env, { CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_AUTOUPDATER: '1' });
+Object.assign(env, { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1', DISABLE_AUTOUPDATER: '1' });
+
+/* The job's own environment holds the credential, so the file tools must not reach past the repository. */
+const LOCKED = JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true, deny: ['Read(//proc/**)'] } });
 
 function ask(text, session) {
   const args = ['-p', '--model', MODEL, '--effort', 'high', '--tools', 'Read,Grep,Glob,Edit', '--allowedTools', ...MAY_CHANGE.map(f => `Edit(./${f})`), '--permission-mode', 'dontAsk',
-    '--setting-sources', 'project', '--strict-mcp-config', '--max-budget-usd', DOLLARS_A_TRY, '--output-format', 'json', '--json-schema', JSON.stringify(REPORT), ...(session ? ['--resume', session] : [])];
+    '--setting-sources', 'project', '--settings', LOCKED, '--strict-mcp-config', '--max-budget-usd', DOLLARS_A_TRY, '--output-format', 'json', '--json-schema', JSON.stringify(REPORT), ...(session ? ['--resume', session] : [])];
   const r = spawnSync('claude', args, { input: text, encoding: 'utf8', env, cwd: repo, timeout: MINUTES_A_TRY * 60e3, maxBuffer: 1 << 27 });
   let a; try { a = JSON.parse(r.stdout); } catch { throw new Error(`Claude gave no answer (exit ${r.status}${r.error ? `, ${r.error.message}` : ''}). ${String(r.stderr).slice(-400)}`); }
   console.log(`Claude: ${a.subtype}, ${a.num_turns} turns, $${(a.total_cost_usd || 0).toFixed(2)}${a.permission_denials?.length ? `, refused ${a.permission_denials.map(d => `${d.tool_name} ${JSON.stringify(d.tool_input).slice(0, 120)}`).join('; ')}` : ''}`);

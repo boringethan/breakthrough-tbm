@@ -4,7 +4,9 @@
 2. The **Feedback** workflow labels the ticket `feedback`, and the [project board](https://github.com/users/boringethan/projects/3) picks it up.
 3. An agent reads the ticket and decides whether the player is right. It can read this repository and edit `index.html` and `README.md`. It has no shell, no network and no way to publish.
 4. The draft is tested on a machine with no secrets. Simulated operators play all 56 pairings of ground and machine, and Chrome starts every contract.
-5. If everything passes, a pull request opens and asks for your review. If not, or if the agent disagrees or needs to know more, it says so on the ticket and adds `needs-owner`.
+5. If everything passes, a pull request opens and asks for your review. If not, or if the agent disagrees or needs to know more, it says so on the ticket, adds `needs-owner` and assigns it to you.
+
+So every ticket ends in something GitHub tells you about: a review request or an assigned ticket.
 
 Merging the pull request closes the ticket and updates the site.
 
@@ -15,7 +17,7 @@ The agent needs a Claude credential, stored as a repository secret. Either works
 - **Claude subscription:** run `claude setup-token`, sign in, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN` and paste the token. Runs count against the plan. The token lasts a year.
 - **API key:** create one with a monthly spending limit, then `gh secret set ANTHROPIC_API_KEY`. Runs are billed to that account.
 
-Without one, tickets still arrive and go on the board. The agent just stays quiet.
+Without one, tickets still arrive, go on the board and get assigned to you. The agent just stays quiet.
 
 ## Steering it
 
@@ -26,4 +28,4 @@ Without one, tickets still arrive and go on the board. The agent just stays quie
 
 ## What to look for in a review
 
-The checks catch a broken game, not a wrong idea. Read the change itself, and treat the agent's summary as a claim. The ticket came from a stranger, and so did the reasoning behind it.
+The checks catch a broken game, not a wrong idea, and `guard.mjs` knows the usual tricks, not every trick. Read the change itself, and treat the agent's summary as a claim. The ticket came from a stranger, and so did the reasoning behind it.

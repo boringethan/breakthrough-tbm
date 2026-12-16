@@ -14,6 +14,12 @@ const NO_MORE_OF = {
   'code built from text': /\beval\s*\(|\bFunction\s*\(|\bimport\s*\(|\b(atob|btoa|unescape)\s*\(|fromCharCode|fromCodePoint|\bset(Timeout|Interval)\s*\(\s*['"`]/g,
   'leaving the page': /\blocation\b\s*(=|\.\s*(href|assign|replace))|\bwindow\.open\b|\bdocument\.(write|cookie|domain)\b|\bpostMessage\b|javascript:/g,
   'embedded content': /<\s*(script|iframe|object|embed|form|link|meta|base|video|audio)\b/gi,
+  'a link': /\bhref\b/gi,
+};
+/* The same for both files. Addresses and characters in disguise would slip past the list above. */
+const NO_MORE_ANYWHERE = {
+  'a web address': /\bhttps?:/gi,
+  'characters written as codes': /\\x[0-9a-f]{2}|\\u\{?[0-9a-f]|&#\w|&(colon|sol|bsol|commat|lbrack|lpar);/gi,
 };
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 27 });
 const hosts = text => new Set([...text.matchAll(/(?:https?:)?\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map(m => m[1].toLowerCase()));
@@ -32,8 +38,9 @@ export function guard(base = 'HEAD') {
     const was = git('show', `${base}:${f}`), now = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), before = hosts(was);
     for (const h of hosts(now)) if (!before.has(h)) wrong.push(`${f} now mentions ${h}. Name sources in words, without a link.`);
     const longest = Math.max(...was.split('\n').map(l => l.length)); if (now.split('\n').some(l => l.length > longest)) wrong.push(`${f} has a line longer than any before (${longest} characters).`);
+    const rules = f === 'index.html' ? { ...NO_MORE_ANYWHERE, ...NO_MORE_OF } : NO_MORE_ANYWHERE;
+    for (const what in rules) if (count(now, rules[what]) > count(was, rules[what])) wrong.push(`The change to ${f} adds ${what}.`);
     if (f !== 'index.html') continue;
-    for (const what in NO_MORE_OF) if (count(now, NO_MORE_OF[what]) > count(was, NO_MORE_OF[what])) wrong.push(`The change adds ${what}.`);
     for (const start of ['<meta http-equiv="Content-Security-Policy"', 'const REPO = ']) if (line(was, start) !== line(now, start)) wrong.push(`The line starting ${start} must stay as it is.`);
   }
   return wrong;

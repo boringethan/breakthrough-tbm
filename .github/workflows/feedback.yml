@@ -58,6 +58,7 @@ jobs:
             echo 'go=false' >> "$GITHUB_OUTPUT"
             echo '::notice::Over the daily limit, so this ticket waits for the owner.'
             gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels" -f 'labels[]=needs-owner' --silent
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/assignees" -f "assignees[]=$GITHUB_REPOSITORY_OWNER" --silent
           fi
 
   draft:
@@ -70,6 +71,7 @@ jobs:
       contents: read
       issues: read
     outputs:
+      have: ${{ steps.key.outputs.have }}
       outcome: ${{ steps.agent.outputs.outcome }}
       seal: ${{ steps.agent.outputs.seal }}
     steps:
@@ -130,7 +132,7 @@ jobs:
   hand-over:
     name: Hand it to the owner
     needs: [sort, draft, check]
-    if: ${{ !cancelled() && needs.sort.outputs.go == 'true' && (needs.draft.outputs.outcome || needs.draft.result == 'failure') }}
+    if: ${{ !cancelled() && needs.sort.outputs.go == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -147,6 +149,7 @@ jobs:
       - name: Open the pull request, or explain why there is none
         env:
           GH_TOKEN: ${{ github.token }}
+          HAVE: ${{ needs.draft.outputs.have }}
           SEAL: ${{ needs.draft.outputs.seal }}
           CHECKS: ${{ needs.check.result }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
