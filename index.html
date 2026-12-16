@@ -1298,7 +1298,7 @@ function jobStep(d, dt) {
   const j = d.job;
   j.left -= dt * MIN_PER_SEC * JOB_SPEED;
   if (j.left > 0) return;
-  if (j.id === 'cutters') { d.wear = 0; d.clog = 0; d.changes++; }
+  if (j.id === 'cutters') { d.wear *= .4; d.clog = 0; d.changes++; }
   if (j.id === 'probe') {
     const to = Math.min(d.len, d.x + 8);
     d.grouted.push([d.x + .2, to]); d.known = Math.max(d.known, to); d.probed++;
