@@ -52,10 +52,19 @@ h2 { font-size: 25px; font-weight: 800; }
 #goals { color: var(--ink-2); font-size: 15px; }
 #report:focus { outline: 0; }
 .rail { display: grid; gap: 8px; min-width: 0; position: relative; }
-.cores { grid-template-columns: repeat(8, minmax(0, 1fr)); border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+.cores { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.hint { color: var(--ink-2); line-height: 1.3; }
+/* the contracts as one drive: lined tunnel behind you, the machine at the next one, the survey line ahead */
+.stop { position: relative; align-self: stretch; height: 28px; margin: 3px -6px 2px; display: grid; place-items: center; }
+.stop::before { content: ""; position: absolute; inset: 13px 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--spray) 0 10px, transparent 10px 13px, var(--spray) 13px 15px, transparent 15px 18px); }
+.stop i { position: relative; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font: 900 18px/1 var(--display); background: var(--paper); border: 2px solid var(--ink); }
+.done .stop::before { inset: 7px 0 auto; height: 14px; border-block: 2px solid var(--ink); background: repeating-linear-gradient(90deg, #a3aca7 0 12px, var(--ink) 12px 13px); }
+.done .stop i { background: var(--survey); border-color: var(--survey); color: #fff; }
+.next .stop i { border-color: var(--survey); color: var(--survey); box-shadow: 0 0 0 3px rgba(255, 61, 142, .28); }
+.next:not(.done) .stop::after { content: ""; position: absolute; left: 1px; top: 5px; width: calc(50% - 19px); height: 18px; border: 2px solid var(--ink); border-right-width: 6px; border-radius: 2px; background: var(--tbm); }
 .heads { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .core, .head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 4px 2px; border-radius: 6px; min-width: 0; }
-.core canvas { width: 100%; max-width: 92px; height: clamp(100px, 21vh, 230px); transition: transform .18s cubic-bezier(.2, .8, .3, 1); }
+.core canvas { width: 100%; max-width: 92px; height: clamp(96px, 18.5vh, 220px); transition: transform .18s cubic-bezier(.2, .8, .3, 1); }
 .head canvas { width: 100%; max-width: 150px; aspect-ratio: 1; transition: transform .18s; }
 .core:hover canvas { transform: translateY(-5px); }
 .core[aria-checked="true"] canvas { transform: translateY(-9px); }
@@ -75,15 +84,17 @@ h2 { font-size: 25px; font-weight: 800; }
 
 /* the drawing's title block doubles as the order form */
 .block { grid-column: 2; grid-row: 1 / span 3; align-self: start; background: var(--sheet); border: 2px solid var(--ink); display: grid; }
-.block > * { border-top: 1px solid var(--ink); padding: 9px 14px 10px; }
+.block > * { border-top: 1px solid var(--ink); padding: 7px 14px 8px; }
 .block > :first-child { border-top: 0; padding: 0; }
-#preview { width: 100%; height: clamp(92px, 14vh, 124px); }
+#preview { width: 100%; height: clamp(84px, 11.5vh, 124px); }
 .block h3 { font-size: 30px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .block h3 span { font: 500 15px/1.2 var(--ui); color: var(--ink-2); text-align: right; }
 .block p { margin-top: 5px; font-size: 16px; line-height: 1.33; }
 .watch { font-weight: 700; }
+.aims { list-style: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.aims li { display: flex; align-items: center; gap: 6px; } .aims li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--rule); } .aims .on { color: var(--ink); } .aims .on::before { background: var(--survey); border-color: var(--survey); }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 !important; }
-.facts div { padding: 7px 4px 7px 12px; border-left: 1px solid var(--rule); } .facts div:first-child { border-left: 0; }
+.facts div { padding: 5px 4px 6px 12px; border-left: 1px solid var(--rule); } .facts div:first-child { border-left: 0; }
 .facts dt { font-size: 13px; color: var(--ink-2); } .facts dd { margin: 0; font: 400 15px/1.3 var(--num); white-space: nowrap; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; }
 .seg button { padding: 7px 10px; text-align: center; font-weight: 700; } .seg button + button { border-left: 1.5px solid var(--ink); }
@@ -176,8 +187,8 @@ h2 { font-size: 25px; font-weight: 800; }
 }
 @media (max-width: 720px) {
   .rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -16px; padding: 10px 16px; scrollbar-width: none; }
-  .core { flex: 0 0 82px; scroll-snap-align: center; } .head { flex: 0 0 118px; scroll-snap-align: center; } .cores { border-bottom: 0; }
-  .block { border-left: 0; border-right: 0; margin: 0 -16px; }
+  .core { flex: 0 0 82px; scroll-snap-align: center; } .head { flex: 0 0 118px; scroll-snap-align: center; } .stop { margin-inline: -7px; }
+  .block { border-left: 0; border-right: 0; margin: 0 -16px; } .pick .row { flex-wrap: wrap; gap: 2px 12px; }
   .hud { gap: 8px; padding: 5px 8px; } .who, #sound2 { display: none; } .num b { font-size: 22px; }
   .desk { --cell: min(31.6vw - 8px, 21vh); padding: 8px; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; }
   #dial, #port { width: var(--cell); height: var(--cell); } #guide { width: calc(var(--cell) - 4px); height: calc(var(--cell) - 4px); } #roll { height: 18px; }
@@ -213,6 +224,7 @@ h2 { font-size: 25px; font-weight: 800; }
   </header>
   <section class="pick">
     <div class="row"><h2 id="lg">Pick your ground</h2><p id="goals"></p></div>
+    <p id="hint" class="hint"></p>
     <div id="cores" class="rail cores" role="radiogroup" aria-labelledby="lg"></div>
   </section>
   <section class="pick">
@@ -222,9 +234,10 @@ h2 { font-size: 25px; font-weight: 800; }
   <aside class="block" aria-label="Your contract">
     <canvas id="preview" role="img" aria-label="Section along the drive"></canvas>
     <div><h3><b id="bGround"></b><span id="bPlace"></span></h3><p id="bBrief"></p><p id="bWatch" class="watch"></p></div>
+    <ul class="aims" id="bAims" aria-label="Goals on this contract"></ul>
     <dl class="facts">
       <div><dt>Drive</dt><dd id="fLen"></dd></div><div><dt>Cover</dt><dd id="fCover"></dd></div>
-      <div><dt>Water</dt><dd id="fWater"></dd></div><div><dt>Finish by</dt><dd id="fPar"></dd></div>
+      <div><dt>Water</dt><dd id="fWater"></dd></div><div><dt>Your best</dt><dd id="fBest"></dd></div>
     </dl>
     <div><h3><b id="bName"></b><span id="bType"></span></h3><p id="bLine"></p><p><span id="bFit" class="fit"></span> <span id="bWhy"></span></p></div>
     <dl class="facts">
@@ -457,7 +470,7 @@ const LEVELS = [
   },
   {
     id: 'granite', name: 'Massive granite', place: '1,100 m under the ridge', rings: 10, par: 615, hazard: 'Cutter wear',
-    brief: 'Sound, coarse granite at around 190 MPa. The face stands by itself, so nothing needs holding up. Everything here is about load, heat and how long the cutters last.',
+    brief: 'Sound, coarse granite at around 175 MPa. The face stands by itself, so nothing needs holding up. Everything here is about load, heat and how long the cutters last.',
     watch: 'Push hard, but stay under the cutter limit. Ease off where the rock is jointed.',
     note: 'Gripper machines on the north side of the Gotthard Base Tunnel averaged about 18 m a day. Their best day was 56 m.',
     cover: 1100, water: 0, surface: 'alps', ringNo: 3020,
@@ -2509,8 +2522,19 @@ const ui = {
 /* ---------- remembered between visits (this browser only) ---------- */
 
 const KEY = 'breakthrough.v1';
-try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); ui.best = s.best || {}; if (typeof s.trainee === 'boolean') ui.trainee = s.trainee; if (typeof s.sound === 'boolean') ui.sound = s.sound; if (typeof s.auto === 'boolean') ui.auto = s.auto; } catch (e) { /* storage may be blocked */ }
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ best: ui.best, trainee: ui.trainee, sound: ui.sound, auto: ui.auto })); } catch (e) { /* carry on without it */ } }
+const readSaved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+{ const s = readSaved(); ui.best = s.best || {}; ui.last = s.last || null; for (const q of ['trainee', 'sound', 'auto']) if (typeof s[q] === 'boolean') ui[q] = s[q]; }
+/** Goals met anywhere stay met, so two open tabs cannot wipe each other's progress. */
+function mergeBest(a, b) { const out = { ...a }; for (const id in b) { const p = out[id], q = b[id]; out[id] = p ? { ...(q.score > p.score ? q : p), stars: { ...p.stars, ...q.stars } } : q; } return out; }
+function save() {
+  ui.best = mergeBest(ui.best, readSaved().best || {});
+  try { localStorage.setItem(KEY, JSON.stringify({ best: ui.best, last: ui.last, trainee: ui.trainee, sound: ui.sound, auto: ui.auto })); ui.saves = true; } catch (e) { ui.saves = false; }
+}
+
+const GOALS = { through: 'Hole through', clean: 'Clean drive', pace: 'Beat the clock' };
+const starsOf = id => (ui.best[id] || {}).stars || {}, goalsMet = id => Object.keys(GOALS).filter(g => starsOf(id)[g]).length;
+/** The next contract: the first not holed through, then the first with a goal left. */
+const nextUp = () => LEVELS.find(l => !starsOf(l.id).through) || LEVELS.find(l => goalsMet(l.id) < 3);
 
 const levelOf = id => LEVELS.find(l => l.id === id), tbmOf = id => TBMS.find(t => t.id === id);
 const clockText = min => { const m = Math.round(7 * 60 + min); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
@@ -2525,7 +2549,7 @@ function sprayRing(c, x, y, rx, ry, a0, a1, w, seed) {
 }
 
 function buildMenu() {
-  $('cores').innerHTML = LEVELS.map(L => `<button class="core" role="radio" data-id="${L.id}" aria-checked="false"><canvas aria-hidden="true"></canvas><b>${L.name}</b><small>${L.hazard}</small><span class="stars"></span></button>`).join('');
+  $('cores').innerHTML = LEVELS.map((L, i) => `<button class="core" role="radio" data-id="${L.id}" aria-checked="false"><canvas aria-hidden="true"></canvas><span class="stop"><i>${i + 1}</i></span><b>${L.name}</b><small>${L.hazard}</small><span class="stars"></span></button>`).join('');
   $('heads').innerHTML = TBMS.map(M => `<button class="head" role="radio" data-id="${M.id}" aria-checked="false"><canvas aria-hidden="true"></canvas><b>${M.name}</b><small>${M.type}</small><span class="fit"></span></button>`).join('');
   $('cores').addEventListener('click', e => { const b = e.target.closest('.core'); if (b) { pickLevel(b.dataset.id); Sound.click(); } });
   $('heads').addEventListener('click', e => { const b = e.target.closest('.head'); if (b) { pickTbm(b.dataset.id); Sound.click(); } });
@@ -2535,28 +2559,37 @@ function buildMenu() {
   });
 }
 
-function pickLevel(id) {
-  ui.level = id; const L = levelOf(id), best = TBMS.reduce((a, t) => L.fit[t.id][0] > L.fit[a][0] ? t.id : a, TBMS[0].id);
-  ui.tbm = L.fit[ui.tbm][0] === 3 ? ui.tbm : best; showChoice(); reveal();
+const bestFit = L => TBMS.reduce((a, t) => L.fit[t.id][0] > L.fit[a][0] ? t.id : a, TBMS[0].id);
+function pickLevel(id) { ui.level = id; const L = levelOf(id); if (L.fit[ui.tbm][0] < 3) ui.tbm = bestFit(L); showChoice(); reveal(); }
+/** Open where they left off: the contract they were stuck on, or the next one along. */
+function resume() {
+  const q = ui.last; if (q && levelOf(q.level) && tbmOf(q.tbm) && !starsOf(q.level).through) { ui.level = q.level; ui.tbm = q.tbm; showChoice(); reveal(); } else pickLevel((nextUp() || LEVELS[0]).id);
 }
 function reveal() { for (const id of ['cores', 'heads']) { const r = $(id), b = r.querySelector('[aria-checked="true"]'); if (b && r.scrollWidth > r.clientWidth + 4) r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.clientWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } }
 function pickTbm(id) { ui.tbm = id; showChoice(); }
 
 function showChoice() {
   const L = levelOf(ui.level), M = tbmOf(ui.tbm);
-  for (const b of $('cores').children) { const on = b.dataset.id === L.id, s = (ui.best[b.dataset.id] || {}).stars || {}; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; const st = b.querySelector('.stars'); st.innerHTML = ['through', 'clean', 'pace'].map(k => `<i class="${s[k] ? 'on' : ''}"></i>`).join(''); const n = Object.values(s).filter(Boolean).length; b.setAttribute('aria-label', `${levelOf(b.dataset.id).name}. Hazard: ${levelOf(b.dataset.id).hazard}. ${n} of 3 goals met.`); }
+  const todo = nextUp(), holed = LEVELS.filter(l => starsOf(l.id).through).length, met = LEVELS.reduce((n, l) => n + goalsMet(l.id), 0), all = LEVELS.length * 3;
+  [...$('cores').children].forEach((b, i) => {
+    const l = LEVELS[i], s = starsOf(l.id), on = l === L; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; b.classList.toggle('done', !!s.through); b.classList.toggle('next', l === todo); b.style.setProperty('--tbm', headPaint(tbmOf(bestFit(l))).body);
+    b.querySelector('.stars').innerHTML = Object.keys(GOALS).map(g => `<i class="${s[g] ? 'on' : ''}"></i>`).join('');
+    b.setAttribute('aria-label', `Contract ${i + 1}, ${l.name}. Hazard: ${l.hazard}. ${s.through ? 'Holed through. ' : l === todo ? 'Next up. ' : ''}${goalsMet(l.id)} of 3 goals met.`);
+  });
+  $('goals').textContent = ui.saves === false ? 'This browser is blocking saved progress' : met ? `${holed} of ${LEVELS.length} holed through, ${met} of ${all} goals. Saved in this browser.` : 'Progress saves in this browser';
+  $('hint').textContent = !holed ? 'Start at 1 and work along the line. Each contract adds a new problem, and you can jump ahead whenever you like.' : holed < LEVELS.length ? `Next up: ${LEVELS.indexOf(todo) + 1}, ${todo.name.toLowerCase()}. Each contract adds a new problem, and you can play them in any order.` : todo ? `All eight holed through. ${all - met === 1 ? 'One goal' : `${all - met} goals`} left to collect.` : 'Every goal on every contract. The night crew would like your autograph.';
   for (const b of $('heads').children) { const on = b.dataset.id === M.id, f = L.fit[b.dataset.id][0], s = b.querySelector('.fit'); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; s.className = `fit fit-${f}`; s.textContent = FIT_WORDS[f]; }
-  $('bGround').textContent = L.name; $('bPlace').textContent = L.place; $('bBrief').textContent = L.brief; $('bWatch').textContent = L.watch;
-  $('fLen').textContent = `${L.rings} rings`; $('fCover').textContent = `${L.cover.toLocaleString('en')} m`; $('fWater').textContent = L.water ? `${L.water} bar` : 'Dry'; $('fPar').textContent = clockText(L.par);
+  $('bGround').textContent = L.name; $('bPlace').textContent = `Contract ${LEVELS.indexOf(L) + 1} of ${LEVELS.length}`;
+  $('bAims').innerHTML = Object.entries({ ...GOALS, pace: `Done by ${clockText(L.par)}` }).map(([g, t]) => `<li class="${starsOf(L.id)[g] ? 'on' : ''}">${t}</li>`).join(''); $('bBrief').textContent = `${L.place}. ${L.brief}`; $('bWatch').textContent = L.watch;
+  $('fLen').textContent = `${L.rings} rings`; $('fCover').textContent = `${L.cover.toLocaleString('en')} m`; $('fWater').textContent = L.water ? `${L.water} bar` : 'Dry'; $('fBest').textContent = (ui.best[L.id] || {}).score ? ui.best[L.id].score.toLocaleString('en') : 'None yet';
   $('bName').textContent = M.name; $('bType').textContent = M.type; $('bLine').textContent = M.line;
   const most = q => Math.max(...M.modes.map(m => m[q]));
   $('mRpm').textContent = `${most('rpm')} rpm`; $('mTq').textContent = `${most('tq')} MNm`; $('mKw').textContent = `${most('kw').toLocaleString('en')} kW`; $('mFn').textContent = `${most('fn')} kN`;
-  const met = LEVELS.reduce((n, l) => n + Object.values((ui.best[l.id] || {}).stars || {}).filter(Boolean).length, 0); $('goals').textContent = met ? `${met} of ${LEVELS.length * 3} goals met` : 'Three goals on each';
   const [f, why] = L.fit[M.id]; $('bFit').className = `fit fit-${f}`; $('bFit').textContent = FIT_WORDS[f]; $('bWhy').textContent = why;
   $('sTrainee').setAttribute('aria-checked', ui.trainee); $('sLead').setAttribute('aria-checked', !ui.trainee);
-  $('bSkill').textContent = ui.trainee ? 'Green bands on the levers show where to set them, and mistakes cost less.' : 'No bands, full consequences, and half as many points again.';
+  $('bSkill').textContent = ui.trainee ? 'Green bands show where to set each lever.' : 'No bands, full consequences, half as many points again.';
   $('oSound').checked = ui.sound; $('oAuto').checked = ui.auto;
-  $('go').textContent = f === 0 ? 'Start anyway' : 'Start the shift';
+  $('go').textContent = f === 0 ? 'Start anyway' : `Start contract ${LEVELS.indexOf(L) + 1}`;
   paintMenu();
 }
 
@@ -2721,7 +2754,7 @@ const HELP = {
 };
 
 function startShift(level = ui.level, tbm = ui.tbm) {
-  ui.level = level; ui.tbm = tbm; save();
+  ui.level = level; ui.tbm = tbm; ui.last = { level, tbm }; save();
   const d = ui.d = newDrive(level, tbm, { trainee: ui.trainee, autoRing: ui.auto });
   Object.assign(ui, { paused: false, acc: 0, guide: null, guideT: 0, domT: 0, headA: 0, over: 0, radio: { id: '', pri: 0, t: -9, until: 0, seen: {}, hush: 0 } }); ui.keys.clear(); ui.pad = { h: 0, v: 0 };
   $('menu').hidden = true; $('drive').hidden = false; $('report').hidden = true; $('pauseSheet').hidden = true; $('choice').hidden = true; radioOff();
@@ -2828,7 +2861,7 @@ function advice(d) {
 }
 
 function report(d) {
-  const r = d.result, [title, text] = ending(d), lim = d.L.limits, unit = d.L.deep ? 'm³' : 'mm', i = LEVELS.indexOf(d.L), next = LEVELS[(i + 1) % LEVELS.length];
+  const r = d.result, [title, text] = ending(d), lim = d.L.limits, unit = d.L.deep ? 'm³' : 'mm', i = LEVELS.indexOf(d.L), todo = LEVELS[i + 1] || nextUp(), next = r.through && todo !== d.L && todo;
   const rows = [['Time in the green', `${Math.round(r.zone * 100)}%`, r.zone < .5], ['Longest streak', `×${d.bestMult.toFixed(1)}`], [d.M.id === 'gripper' ? 'Support quality' : 'Ring quality', d.rings.length ? `${Math.round(r.ringQ * 100)}%` : 'None built', d.rings.length && r.ringQ < .7], [d.L.deep ? 'Overbreak' : 'Worst settlement', `${Math.round(d.lossMax)} ${unit}`, d.lossMax >= lim[1]], ['Furthest off line', `${Math.round(d.peakDev)} mm`, d.peakDev >= 75], ['Peak torque', `${Math.round(d.peakTorque * 100)}%`, d.incidents.some(q => q.type === 'stall')], ['Cutter wear', `${Math.round(d.wear * 100)}%${d.changes ? `, changed ${d.changes === 1 ? 'once' : d.changes + ' times'}` : ''}`], ['Incidents', d.incidents.length ? [...new Set(d.incidents.map(q => q.text))].slice(0, 2).join(', ') : 'None', d.incidents.length]];
   const b = balanceGauge(d);
   $('report').innerHTML = `<div class="rep"><div><h2>${title}</h2><p style="margin-top:8px">${text}</p>${r.through ? '' : `<p style="margin-top:8px;font-weight:700">${advice(d)}</p>`}
@@ -2836,7 +2869,7 @@ function report(d) {
     <p class="tot" style="margin-top:14px"><b>${r.score.toLocaleString('en')}</b><span>points${ui.record ? ', your best here' : ui.best[d.L.id].score ? `, best ${ui.best[d.L.id].score.toLocaleString('en')}` : ''}</span></p></div>
     <div><table class="stats">${rows.map(q => `<tr class="${q[2] ? 'miss' : ''}"><td>${q[0]}</td><td>${q[1]}</td></tr>`).join('')}</table></div></div>
     <div class="chart"><p>${b.label} along the drive, ${b.unit}${b.active ? ', with the safe window in green' : ''}</p><canvas id="logc" role="img" aria-label="${b.label} along the drive"></canvas></div>
-    <div class="acts"><button id="rAgain" class="big">Drive it again</button>${r.through ? `<button id="rNext" class="plain">Next: ${next.name}</button>` : ''}<button id="rMenu" class="plain">All contracts</button></div><p class="fnote">${d.L.note}</p>`;
+    <div class="acts">${next ? `<button id="rNext" class="big">Next: ${LEVELS.indexOf(next) + 1}. ${next.name}</button>` : ''}<button id="rAgain" class="${next ? 'plain' : 'big'}">Drive it again</button><button id="rMenu" class="plain">All contracts</button></div><p class="fnote">${d.L.note}</p>`;
   $('report').hidden = false; $('report').scrollTop = 0; const cv = $('logc'), w = cv.clientWidth, h = cv.clientHeight; if (!Panel.logChart(fitCanvas(cv, w, h), w, h, d)) cv.parentElement.hidden = true;
   $('rAgain').onclick = () => startShift(d.L.id, d.M.id); $('rMenu').onclick = toMenu; if ($('rNext')) $('rNext').onclick = () => { toMenu(); pickLevel(next.id); }; $('report').focus({ preventScroll: true });
 }
@@ -2877,7 +2910,7 @@ function wire() {
 }
 
 function boot() {
-  buildMenu(); buildDesk(); wire(); Scene.init($('scene'), calm); showChoice(); requestAnimationFrame(t => { last = t; frame(t); });
+  buildMenu(); buildDesk(); wire(); Scene.init($('scene'), calm); save(); resume(); requestAnimationFrame(t => { last = t; frame(t); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!ui.d) paintMenu(); });
 }
 boot();

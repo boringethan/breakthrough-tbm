@@ -19,6 +19,8 @@ Each level is one twelve-hour shift, about three minutes of play. Pick the groun
 
 Any machine can be used on any ground. Some choices end in a sinkhole.
 
+The contracts run from 1 to 8, each adding a new problem, and all of them are open from the start. Progress saves in your browser.
+
 ## Controls
 
 | Keys | What they do |
