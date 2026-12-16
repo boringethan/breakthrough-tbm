@@ -55,13 +55,13 @@ h2 { font-size: 25px; font-weight: 800; }
 .cores { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .hint { color: var(--ink-2); line-height: 1.3; }
 /* the contracts as one drive: lined tunnel behind you, the machine at the next one, the survey line ahead */
-.stop { position: relative; align-self: stretch; height: 28px; margin: 3px -6px 2px; display: grid; place-items: center; }
-.stop::before { content: ""; position: absolute; inset: 13px 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--spray) 0 10px, transparent 10px 13px, var(--spray) 13px 15px, transparent 15px 18px); }
-.stop i { position: relative; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font: 900 18px/1 var(--display); background: var(--paper); border: 2px solid var(--ink); }
-.done .stop::before { inset: 7px 0 auto; height: 14px; border-block: 2px solid var(--ink); background: repeating-linear-gradient(90deg, #a3aca7 0 12px, var(--ink) 12px 13px); }
-.done .stop i { background: var(--survey); border-color: var(--survey); color: #fff; }
-.next .stop i { border-color: var(--survey); color: var(--survey); box-shadow: 0 0 0 3px rgba(255, 61, 142, .28); }
-.next:not(.done) .stop::after { content: ""; position: absolute; left: 1px; top: 5px; width: calc(50% - 19px); height: 18px; border: 2px solid var(--ink); border-right-width: 6px; border-radius: 2px; background: var(--tbm); }
+.station { position: relative; align-self: stretch; height: 28px; margin: 3px -6px 2px; display: grid; place-items: center; }
+.station::before { content: ""; position: absolute; inset: 13px 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--spray) 0 10px, transparent 10px 13px, var(--spray) 13px 15px, transparent 15px 18px); }
+.station i { position: relative; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; font: 900 18px/1 var(--display); background: var(--paper); border: 2px solid var(--ink); }
+.done .station::before { inset: 7px 0 auto; height: 14px; border-block: 2px solid var(--ink); background: repeating-linear-gradient(90deg, #a3aca7 0 12px, var(--ink) 12px 13px); }
+.done .station i { background: var(--survey); border-color: var(--survey); color: #fff; }
+.next .station i { border-color: var(--survey); color: var(--survey); box-shadow: 0 0 0 3px rgba(255, 61, 142, .28); }
+.next:not(.done) .station::after { content: ""; position: absolute; left: 1px; top: 5px; width: calc(50% - 19px); height: 18px; border: 2px solid var(--ink); border-right-width: 6px; border-radius: 2px; background: var(--tbm); }
 .heads { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .core, .head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 4px 2px; border-radius: 6px; min-width: 0; }
 .core canvas { width: 100%; max-width: 92px; height: clamp(96px, 18.5vh, 220px); transition: transform .18s cubic-bezier(.2, .8, .3, 1); }
@@ -187,7 +187,7 @@ h2 { font-size: 25px; font-weight: 800; }
 }
 @media (max-width: 720px) {
   .rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -16px; padding: 10px 16px; scrollbar-width: none; }
-  .core { flex: 0 0 82px; scroll-snap-align: center; } .head { flex: 0 0 118px; scroll-snap-align: center; } .stop { margin-inline: -7px; }
+  .core { flex: 0 0 82px; scroll-snap-align: center; } .head { flex: 0 0 118px; scroll-snap-align: center; } .station { margin-inline: -7px; }
   .block { border-left: 0; border-right: 0; margin: 0 -16px; } .pick .row { flex-wrap: wrap; gap: 2px 12px; }
   .hud { gap: 8px; padding: 5px 8px; } .who, #sound2 { display: none; } .num b { font-size: 22px; }
   .desk { --cell: min(31.6vw - 8px, 21vh); padding: 8px; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; }
@@ -2549,7 +2549,7 @@ function sprayRing(c, x, y, rx, ry, a0, a1, w, seed) {
 }
 
 function buildMenu() {
-  $('cores').innerHTML = LEVELS.map((L, i) => `<button class="core" role="radio" data-id="${L.id}" aria-checked="false"><canvas aria-hidden="true"></canvas><span class="stop"><i>${i + 1}</i></span><b>${L.name}</b><small>${L.hazard}</small><span class="stars"></span></button>`).join('');
+  $('cores').innerHTML = LEVELS.map((L, i) => `<button class="core" role="radio" data-id="${L.id}" aria-checked="false"><canvas aria-hidden="true"></canvas><span class="station"><i>${i + 1}</i></span><b>${L.name}</b><small>${L.hazard}</small><span class="stars"></span></button>`).join('');
   $('heads').innerHTML = TBMS.map(M => `<button class="head" role="radio" data-id="${M.id}" aria-checked="false"><canvas aria-hidden="true"></canvas><b>${M.name}</b><small>${M.type}</small><span class="fit"></span></button>`).join('');
   $('cores').addEventListener('click', e => { const b = e.target.closest('.core'); if (b) { pickLevel(b.dataset.id); Sound.click(); } });
   $('heads').addEventListener('click', e => { const b = e.target.closest('.head'); if (b) { pickTbm(b.dataset.id); Sound.click(); } });
