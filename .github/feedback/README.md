@@ -1,7 +1,7 @@
 # How feedback becomes a pull request
 
 1. A player presses **Send feedback** in the game. It opens GitHub's new-issue form, filled in with their note, the machine, the lever settings and the gauge readings. They press Create.
-2. The **Feedback** workflow labels the ticket `feedback`, and the [project board](https://github.com/users/boringethan/projects/3) picks it up.
+2. The **Feedback** workflow labels the ticket `feedback`, and the [project board](https://github.com/users/boringethan/projects/3), which only you can open, picks it up.
 3. An agent reads the ticket and decides whether the player is right. It can read this repository and edit `index.html` and `README.md`. It has no shell, no network and no way to publish.
 4. The draft is tested on a machine with no secrets. Simulated operators play all 56 pairings of ground and machine, and Chrome starts every contract.
 5. If everything passes, a pull request opens and asks for your review. If not, or if the agent disagrees or needs to know more, it says so on the ticket, adds `needs-owner` and assigns it to you.
