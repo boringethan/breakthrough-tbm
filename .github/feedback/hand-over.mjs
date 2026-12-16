@@ -47,7 +47,7 @@ ${quoted(report.summary)}
 
 **To try it:** download \`try-it\` from [this run](${RUN}), unzip it and open \`index.html\`. It has pictures of every contract too.
 
-**Checked already:** simulated operators played all 56 pairings of ground and machine, and the page started every contract in Chrome without errors. An automatic check found no network access, links or hidden text in the change. It knows the usual tricks, not every trick.
+**Checked already:** simulated operators played all 56 pairings of ground and machine, and the page started every contract in Chrome without errors. An automatic check found no network access, links or hidden text in the change. It knows the usual tricks, not every trick. GitHub may offer to run a workflow on this page: it repeats the same checks, so that is up to you.
 
 **For you to judge:** whether the player is right, whether it is still a good game, and whether every line of the change belongs there.
 
