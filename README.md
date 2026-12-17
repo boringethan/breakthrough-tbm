@@ -46,3 +46,9 @@ Open `index.html` in a browser. There is nothing to install or build.
 Face pressures, torque, cutter loads and advance rates sit in realistic ranges, and the levers interact the way they do on a real machine. Time runs at 3.5 shift minutes per second, and steering drift is exaggerated so you can see it. It is a game, not an engineering tool.
 
 Sources for the project notes shown after each shift: [Gotthard](https://www.herrenknecht.com/en/newsroom/pressreleasedetail/gotthard-base-tunnel-mechanized-tunnelling-completed-on-the-north-side/), [Elbe tunnel](https://www.tunnelsandtunnelling.com/analysis/driving-the-elbe-tunnel/), [Kuala Lumpur](https://enr.com/articles/9538-variable-density-slurry-tbms-debut-in-kuala-lumpur), [Guadarrama](https://tunneltalk.com/Spain-Nov2005-hard-rock-TBM-marathon.php), [Singapore granite](https://mdpi.com/2076-3417/10/9/3231), [Seattle and Vancouver](https://www.robbinstbm.com/wp-content/uploads/2018/06/Mosavat_NAT2018-1305.pdf), [squeezing ground](https://research-collection.ethz.ch/bitstream/20.500.11850/30014/2/603_2010_Article_103.pdf), [Crossrail names](https://railway-news.com/crossed-out-the-naming-of-the-crossrail-tbms/).
+
+## Pullback
+
+The same idea, one size down. [Pullback](pullback/README.md) is a horizontal directional drilling simulator in the same style: eight crossings, six rigs, and a pilot bore, a reamer and a pipe to pull home on each.
+
+**Play it: https://boringethan.github.io/breakthrough-tbm/pullback/**
